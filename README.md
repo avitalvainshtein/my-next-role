@@ -15,10 +15,10 @@ A personal job-search dashboard that runs on Claude: jobs, statuses, interviews 
 
 ## התקנה בקצרה
 1. לוחצים Code ואז Download ZIP בעמוד הזה, פותחים את הקובץ, ופותחים שיחה חדשה ב-Claude (אפליקציית דסקטופ). מצרפים לה את התיקייה.
-2. מבקשים: "פרסמי את dashboard.html כ-Artifact חדש בשם My Next Role עם ה-capabilities מ-capabilities.json".
+2. מבקשים: "נא לפרסם את dashboard.html כ-Artifact חדש בשם My Next Role עם ה-capabilities מ-capabilities.json".
 3. פותחים את הקישור ועונים על השאלון.
 4. מעלים קורות חיים בלשונית "קורות חיים והתאמה".
-5. מבקשים: "צרי משימה מתוזמנת יומית ב-11:00, ימים א-ה, עם ההוראה מ-agents/job-scan.md, והחליפי את `<ARTIFACT_URL>` בקישור ללוח".
+5. מבקשים: "נא ליצור משימה מתוזמנת יומית ב-11:00, ימים א-ה, עם ההוראה מ-agents/job-scan.md, ולהחליף את `<ARTIFACT_URL>` בקישור ללוח".
 
 ## טוב לדעת
 - כל ריצה צורכת מהמכסה שלך. מומלצת ריצה אחת ביום.

@@ -1325,7 +1325,7 @@ async function lcSend(){if(lcBusy){lcBusy.abort();return}
   if(imgs.length){let ok=false;try{ok=!!(await sample.limits())?.images}catch{}if(!ok){$("lcMsg").textContent="העלאת תמונות לא זמינה כרגע";return}}
   const cv=$("cvText").value.trim();
   const hist=lcHist.slice(-8).map(m=>(m.r==="u"?"USER: ":"LIN: ")+m.t+(m.n?" [she attached "+m.n+" screenshot(s)]":"")).join("\n\n");
-  const prompt=`You are Lin, ${PFN()}'s personal learning tutor for product management and for how AI fits into it. ${PFN()} is ${PFA()} (see RESUME), currently job searching and preparing for PM interviews, including AI and data roles. Answer in Hebrew; keep established English product and AI terms in English, in parentheses on first use.
+  const prompt=`You are the learning tutor, ${PFN()}'s personal learning tutor for product management and for how AI fits into it. ${PFN()} is ${PFA()} (see RESUME), currently job searching and preparing for PM interviews, including AI and data roles. Answer in Hebrew; keep established English product and AI terms in English, in parentheses on first use.
 She may: (1) attach a screenshot of something she saw (an article, a slide, a diagram, a product screen, a post) and ask what it is or how it works; (2) send a list of concepts or topics she collected and want each explained; (3) ask a free question.
 How to answer:
 - Screenshot: first say in one or two lines what you see. If it is unreadable or unclear, say so and ask; never guess. Then explain how it works step by step, how it fits into product management work, and, where relevant, how AI changes it.
