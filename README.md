@@ -23,7 +23,7 @@ A personal job-search dashboard that runs on Claude: jobs, statuses, interviews 
 
 ## התקנה בקצרה
 1. לוחצים Code ואז Download ZIP בעמוד הזה, ופותחים את הקובץ.
-2. באפליקציית Claude לדסקטופ: Customize, ואז Skills, ואז +, ואז "Upload a skill", ומעלים את `my-next-role.zip`.
+2. באפליקציית Claude לדסקטופ: Plugins בתפריט הצד, ואז Add, ואז Upload a plugin, וגוררים את `my-next-role.zip`. בלשונית Skills בודקים שהוא פעיל.
 3. פותחים שיחה חדשה וכותבים: **הקם לי לוח חיפוש עבודה**. Claude מפרסם את הלוח, יוצר סריקה יומית ומחזיר קישור.
 4. פותחים את הקישור ועונים על השאלון.
 5. מעלים קורות חיים בלשונית "קורות חיים והתאמה".
