@@ -1015,7 +1015,7 @@ async function dRun(mode){const st=dState;if(!st)return;
     ctx=`ROLE: ${o.title} at ${o.company}${o.city?" · "+o.city:""}\n${o.about?"ABOUT THE ROLE: "+String(o.about).slice(0,700):""}\n${reqs?"KEY REQUIREMENTS: "+reqs:""}\n${o.notes?"MY NOTES: "+String(o.notes).slice(0,400):""}`}
   else{const rj=jobs.find(x=>x.id===o.jobId);
     ctx=`PERSON: ${o.name}${o.headline?" · "+o.headline:""}\n${o.offer||o.offerRole?"THEIR MESSAGE / CONTEXT: "+[o.offerRole,o.offerCompany,o.offer].filter(Boolean).join(" · ").slice(0,600):""}\n${rj?"RELATED ROLE: "+rj.title+" at "+rj.company:""}\n${o.notes?"MY NOTES: "+String(o.notes).slice(0,400):""}`}
-  const dd=agentDocs.diana||{},les=(dd.lessons||[]).slice(-20).map(x=>"- "+x.t).join("\n"),exs=(dd.examples||[]).filter(x=>x.ch===ch&&x.role===role).slice(-3).map(x=>"---\n"+x.text).join("\n"),learned=(les?"\nTHE USER'S LEARNED PREFERENCES from her past corrections (always apply):\n"+les:"")+(exs?"\nMESSAGES SHE APPROVED BEFORE (same channel and recipient type; match the voice, do not copy sentences):\n"+exs:"");
+  const dd=agentDocs.writer||{},les=(dd.lessons||[]).slice(-20).map(x=>"- "+x.t).join("\n"),exs=(dd.examples||[]).filter(x=>x.ch===ch&&x.role===role).slice(-3).map(x=>"---\n"+x.text).join("\n"),learned=(les?"\nTHE USER'S LEARNED PREFERENCES from her past corrections (always apply):\n"+les:"")+(exs?"\nMESSAGES SHE APPROVED BEFORE (same channel and recipient type; match the voice, do not copy sentences):\n"+exs:"");
   const common=`Rules: Hebrew only (no English except product terms like B2B SaaS). No flattery, no exaggeration, no invented facts: use only experience from the RESUME. Do not name her current employer. Plain text only.\n${dStyle(wa,role)}\n${instr?"STANDING INSTRUCTION FROM THE USER (follow it first): "+instr:""}${learned}\n${ctx}\nRESUME:\n${cv?cv.slice(0,8000):RESUME_FALLBACK}`;
   const prompt=mode==="gen"?`Write a ${wa?"WhatsApp":"LinkedIn"} message from ${PFN()}, ${PFA()}, ${st.kind==="job"?"to a recruiter or hiring manager at "+o.company+" about the role below. Open with the role and one concrete point of fit from her resume, no generic opening.":"to the person below."} End with one simple ask.\nReply with only JSON: {\"text\":\"...\"}\n`+common
    :`You are the messaging assistant, ${PFN()}'s messaging assistant, refining an outreach message together with her, round by round.\nHer input is either (a) her own wording proposal, or (b) a short instruction or comment about the CURRENT DRAFT. Decide which. If (a), treat her wording as the new base: keep her words and voice, fix only what is wrong (tone, length for the channel, stiffness, grammar, mismatch with the recipient), do not rewrite from scratch. If (b), apply it to the CURRENT DRAFT and change nothing else.\nReply with only JSON: {\"text\":\"the full updated message\",\"note\":\"one short Hebrew sentence: what you changed and why\",\"lesson\":\"a short general Hebrew rule about her style preference that this correction reveals and that would apply to other messages (for example: prefers opening with the first name and no greeting); empty string if the correction is specific to this message only\"}\nCURRENT DRAFT: ${cur||"(empty)"}\nTHE USER'S INPUT: ${inp}\n`+common;
@@ -1038,14 +1038,14 @@ $("dInstr").onchange=()=>{if(!dState)return;dSaveTo(dState,{[dK(dState.kind).ins
 $("dTxt").addEventListener("input",()=>{const st=dState;clearTimeout(dT);dT=setTimeout(()=>{if(st)dSaveTo(st,{[dK(st.kind).draft]:$("dTxt").value})},700)});
 $("dCopy").onclick=async()=>{const ta=$("dTxt"),b=$("dCopy");dApprove();try{await navigator.clipboard.writeText(ta.value);b.textContent="הועתק ✓"}catch{ta.select();b.textContent="סמני והעתיקי"}setTimeout(()=>{b.textContent="העתקה"},2000)};
 $("dSent").onclick=()=>{const p=dObj();if(!p||dState.kind!=="li")return;dApprove();liSave(p.id,{status:p.kind==="message"?"replied":"sent",log:liLog(p,$("dCh").value==="whatsapp"?"נשלחה הודעה בוואטסאפ":"נשלחה הודעה בלינקדאין")});$("dMsg").textContent="סומן כנשלחה ✓"};
-async function dLearnSave(patch){agentDocs.diana={...(agentDocs.diana||{}),...patch};if(!db)return;const doc=db.collection("agents").doc("diana");try{await doc.update(patch)}catch{try{await doc.set({name:"המנסח",...patch})}catch{}}}
-async function dLearnAdd(t){const cur=agentDocs.diana?.lessons||[];if(cur.some(x=>String(x.t).toLowerCase()===t.toLowerCase()))return;await dLearnSave({lessons:[...cur,{t,at:new Date().toISOString()}].slice(-30)})}
-async function dApprove(){const txt=$("dTxt").value.trim();if(!txt||!dState)return;const ch=$("dCh").value,role=$("dRole").value,cur=(agentDocs.diana?.examples||[]).filter(x=>x.text!==txt);await dLearnSave({examples:[...cur,{ch,role,text:txt.slice(0,900),at:new Date().toISOString()}].slice(-12)})}
-function dLearnRender(){const ls=agentDocs.diana?.lessons||[];$("dLearnS").textContent=`מה המנסח למד (${ls.length} כללים)`;$("dLearnL").innerHTML=ls.length?ls.map((x,i)=>`<div class="row"><span style="flex:1" dir="rtl">${esc(x.t)}</span><button class="btn ghost sm" type="button" data-dl="${i}" aria-label="מחיקת כלל">✕</button></div>`).join(""):`<div class="status-msg">עדיין אין כללים. הם נוצרים מהתיקונים שלך.</div>`}
-$("dLearnL").addEventListener("click",async e=>{const b=e.target.closest("[data-dl]");if(!b)return;const ls=(agentDocs.diana?.lessons||[]).filter((_,i)=>i!==Number(b.dataset.dl));await dLearnSave({lessons:ls});dLearnRender()});
+async function dLearnSave(patch){agentDocs.writer={...(agentDocs.writer||{}),...patch};if(!db)return;const doc=db.collection("agents").doc("writer");try{await doc.update(patch)}catch{try{await doc.set({name:"המנסח",...patch})}catch{}}}
+async function dLearnAdd(t){const cur=agentDocs.writer?.lessons||[];if(cur.some(x=>String(x.t).toLowerCase()===t.toLowerCase()))return;await dLearnSave({lessons:[...cur,{t,at:new Date().toISOString()}].slice(-30)})}
+async function dApprove(){const txt=$("dTxt").value.trim();if(!txt||!dState)return;const ch=$("dCh").value,role=$("dRole").value,cur=(agentDocs.writer?.examples||[]).filter(x=>x.text!==txt);await dLearnSave({examples:[...cur,{ch,role,text:txt.slice(0,900),at:new Date().toISOString()}].slice(-12)})}
+function dLearnRender(){const ls=agentDocs.writer?.lessons||[];$("dLearnS").textContent=`מה המנסח למד (${ls.length} כללים)`;$("dLearnL").innerHTML=ls.length?ls.map((x,i)=>`<div class="row"><span style="flex:1" dir="rtl">${esc(x.t)}</span><button class="btn ghost sm" type="button" data-dl="${i}" aria-label="מחיקת כלל">✕</button></div>`).join(""):`<div class="status-msg">עדיין אין כללים. הם נוצרים מהתיקונים שלך.</div>`}
+$("dLearnL").addEventListener("click",async e=>{const b=e.target.closest("[data-dl]");if(!b)return;const ls=(agentDocs.writer?.lessons||[]).filter((_,i)=>i!==Number(b.dataset.dl));await dLearnSave({lessons:ls});dLearnRender()});
 (function(){const fix=r=>r.querySelectorAll&&r.querySelectorAll('[dir=auto]').forEach(n=>n.setAttribute('dir','rtl'));fix(document);
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.getAttribute('dir')==='auto')n.setAttribute('dir','rtl');fix(n)}}))).observe(document.body,{childList:true,subtree:true})})();
-async function dApproveRaw(text,ch,role){const cur=(agentDocs.diana?.examples||[]).filter(x=>x.text!==text);await dLearnSave({examples:[...cur,{ch,role,text:text.slice(0,900),at:new Date().toISOString()}].slice(-12)})}
+async function dApproveRaw(text,ch,role){const cur=(agentDocs.writer?.examples||[]).filter(x=>x.text!==text);await dLearnSave({examples:[...cur,{ch,role,text:text.slice(0,900),at:new Date().toISOString()}].slice(-12)})}
 let dcHist=[],dcBusy=null;
 function bdClose(ov,fn){let dn=false;ov.addEventListener("mousedown",e=>{dn=e.target===ov});ov.addEventListener("click",e=>{if(dn&&e.target===ov)fn();dn=false})}
 function dcRender(){const L=$("dcLog");
@@ -1058,7 +1058,7 @@ function dcRender(){const L=$("dcLog");
 async function dcSend(){if(dcBusy){dcBusy.abort();return}
   const inp=$("dcIn").value.trim();if(!inp)return;
   if(!sample){$("dcMsg").textContent="הניסוח לא זמין בתצוגה הזאת";return}
-  const cv=$("cvText").value.trim(),dd=agentDocs.diana||{};
+  const cv=$("cvText").value.trim(),dd=agentDocs.writer||{};
   const les=(dd.lessons||[]).slice(-20).map(x=>"- "+x.t).join("\n"),exs=(dd.examples||[]).slice(-4).map(x=>"["+x.ch+" / "+x.role+"]\n"+x.text).join("\n---\n");
   const sty=["whatsapp","linkedin"].flatMap(c=>["hr","vp"].map(r=>"- "+c+" + "+r+": "+dStyle(c==="whatsapp",r))).join("\n");
   const hist=dcHist.slice(-8).map(m=>(m.r==="u"?"USER: ":"DIANA: ")+m.t+(m.draft?"\n[MESSAGE SHOWN: "+m.draft+"]":"")).join("\n");
@@ -1111,7 +1111,7 @@ function dStyle(wa,role){const vp=role==="vp";
   const who=vp?"RECIPIENT: a VP / senior hiring manager. She approaches them as a peer-level product professional, not as a job seeker begging for a chance. Focus on the product problem and impact: one concrete achievement from the RESUME with its real numbers, tied to what the role needs. Do not ask about open positions in general; ask for a short 15-minute chat.":"RECIPIENT: an HR person or recruiter. Focus on fit with the role requirements and on logistics: say which role she means, one or two points of fit from the RESUME, and ask whether the role is still open and if she can send her CV or talk briefly.";
   const ch=wa?"CHANNEL: WhatsApp. 25-50 words. Spoken, informal Hebrew, like a real person texting someone: open with the first name (e.g. 'היי דנה,'), no formal greeting, no sign-off, no long sentences, no emojis. Skip the self-introduction unless it is needed.":"CHANNEL: LinkedIn direct message. 50-85 words. Polite but human Hebrew, not stiff: a short opening line with the first name, a short paragraph, one clear ask. No 'אשמח להתחבר', no formal letter style.";
   return who+" "+ch+" TONE: natural and human, direct but not cold. Write the way she would actually talk. Avoid corporate phrases and template openers ('שמי ... ואני...', 'אני מאמינה שאוכל להוסיף ערך', 'ראיתי את המשרה ומצאתי אותה מעניינת'). Vary sentence length. Do not repeat the job title more than once."}
-/* ---------- pedant: tailored CV file (master resume is only read, never changed) ---------- */
+/* ---------- tracker: tailored CV file (master resume is only read, never changed) ---------- */
 let tcvDocs={},tcvId=null,tcvCtl=null;
 const TCV_FILE={toString:()=>String(PF.name||"Resume").replace(/\s+/g,"_")+".pdf"};
 function tcvClean(s){return [...String(s||"").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-")].filter(ch=>{const k=ch.charCodeAt(0);return (k>=32&&k<=126)||(k>=160&&k<=255)}).join("")}
@@ -1310,7 +1310,7 @@ ${cv.slice(0,15000)}`;
     await db.collection("cvtailored").doc(j.id).set(doc);tcvDocs[j.id]=doc;tcvRender()}
   catch(err){if(err?.name!=="AbortError"&&err?.code!=="cancelled")m.textContent=ERR[err?.code]||"הבנייה נכשלה, נסי שוב."}
   finally{tcvCtl=null;if(tcvId&&!$("tcvOv").hidden)tcvRender()}};
-/* ---------- lin: learning chat ---------- */
+/* ---------- tutor: learning chat ---------- */
 let lcHist=[],lcBusy=null,lcImgs=[];
 function lcRender(){const L=$("lcLog");
   L.innerHTML=lcHist.length?lcHist.map(m=>m.r==="u"?`<div class="dmsg u">${m.n?`<div class="status-msg">📎 ${m.n} צילומי מסך</div>`:""}${esc(m.t)}</div>`:`<div class="dmsg d">${esc(m.t)}</div>`).join(""):`<div class="status-msg">עדיין אין שאלות. אפשר להעלות צילום מסך, או לשלוח רשימת מושגים.</div>`+lcSug();
@@ -1378,7 +1378,7 @@ $("lcIn").addEventListener("paste",e=>{const f=[...(e.clipboardData?.items||[])]
 $("lcIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();lcSend()}});
 bdClose($("lchatOv"),lcClose);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("lchatOv").hidden)lcClose()});
-/* ---------- professor: interview prep ---------- */
+/* ---------- coach: interview prep ---------- */
 let prepDocs={},prepId=null,prepCtl=null;
 const PA=a=>Array.isArray(a)?a:[];
 const prepLive=p=>!!p&&(!p.date||p.date>=ymd(new Date()));
@@ -1987,17 +1987,17 @@ ${cv?cv.slice(0,8000):PFA()+" (no resume uploaded yet)"}`;
 
 /* ---------- morning view ("הבוקר שלי") ---------- */
 let suggestions=[];
-const SG_AG=k=>({itai:["🔍","הסורק"],pedant:["📬","המעקב"],diana:["🔁","המנסח"],professor:["🎤","המאמן"],lin:["🧠","המורה"]}[k]||["💡",k||"סוכן"]);
+const SG_AG=k=>({scanner:["🔍","הסורק"],tracker:["📬","המעקב"],writer:["🔁","המנסח"],coach:["🎤","המאמן"],tutor:["🧠","המורה"]}[k]||["💡",k||"סוכן"]);
 function renderSuggestions(){
   const open=suggestions.filter(x=>x.status==="open"||!x.status).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
   $("sgBox").hidden=!open.length;$("sgN").textContent=open.length?`${open.length} הצעות`:"";
   $("sgList").innerHTML=open.slice(0,6).map(x=>{const[ic,nm]=SG_AG(x.agent);
-    return `<div class="sg"><span class="sgi" aria-hidden="true">${ic}</span><div class="sgb"><span class="sx">${esc(x.text)}</span><span class="sga">${esc(nm)}${x.createdAt?" · "+new Date(x.createdAt).toLocaleDateString("he-IL",{day:"numeric",month:"short"}):""}</span><div class="sgbtn">${x.jobId&&x.agent==="professor"?`<button class="btn sm" type="button" data-sg-prep="${esc(x.jobId)}">🎤 הכיני כרטיס הכנה</button>`:""}${x.jobId?`<button class="btn ghost sm" type="button" data-sg-go="${esc(x.jobId)}">למשרה</button>`:""}<button class="btn sm" type="button" data-sg-done="${esc(x.id)}">טופל</button><button class="btn ghost sm" type="button" data-sg-no="${esc(x.id)}">לא רלוונטי</button></div></div></div>`}).join("")+(open.length>6?`<div class="status-msg">ועוד ${open.length-6} הצעות</div>`:"")}
+    return `<div class="sg"><span class="sgi" aria-hidden="true">${ic}</span><div class="sgb"><span class="sx">${esc(x.text)}</span><span class="sga">${esc(nm)}${x.createdAt?" · "+new Date(x.createdAt).toLocaleDateString("he-IL",{day:"numeric",month:"short"}):""}</span><div class="sgbtn">${x.jobId&&x.agent==="coach"?`<button class="btn sm" type="button" data-sg-prep="${esc(x.jobId)}">🎤 הכיני כרטיס הכנה</button>`:""}${x.jobId?`<button class="btn ghost sm" type="button" data-sg-go="${esc(x.jobId)}">למשרה</button>`:""}<button class="btn sm" type="button" data-sg-done="${esc(x.id)}">טופל</button><button class="btn ghost sm" type="button" data-sg-no="${esc(x.id)}">לא רלוונטי</button></div></div></div>`}).join("")+(open.length>6?`<div class="status-msg">ועוד ${open.length-6} הצעות</div>`:"")}
 $("sgList").addEventListener("click",async e=>{const g=e.target.closest("[data-sg-go]");if(g){gotoJob(g.dataset.sgGo);return}
   const pr=e.target.closest("[data-sg-prep]");if(pr){const id=pr.dataset.sgPrep;prepOpen(id);if(!prepDocs[id])$("pGen").click();return}
   const d=e.target.closest("[data-sg-done]"),n=e.target.closest("[data-sg-no]"),id=(d||n)?.dataset.sgDone||(d||n)?.dataset.sgNo;if(!id||!db)return;
   try{await db.collection("suggestions").doc(id).update({status:d?"done":"dismissed",resolvedAt:new Date().toISOString()})}catch{$("sgN").textContent="העדכון נכשל"}});
-const AGENTS=[{k:"itai",i:"🔍",l:"הסורק",r:"סריקת לוחות משרות",built:true},{k:"pedant",i:"📬",l:"המעקב",r:"מעקב מיילים וסטטוסים",built:true},{k:"diana",i:"🔁",l:"המנסח",r:"ניסוח הודעות והתאמת קורות חיים",built:true,onDemand:true},{k:"professor",i:"🎤",l:"המאמן",r:"הכנה לראיונות",built:true},{k:"lin",i:"🧠",l:"המורה",r:"העמקת ידע",built:true,onDemand:true}];
+const AGENTS=[{k:"scanner",i:"🔍",l:"הסורק",r:"סריקת לוחות משרות",built:true},{k:"tracker",i:"📬",l:"המעקב",r:"מעקב מיילים וסטטוסים",built:true},{k:"writer",i:"🔁",l:"המנסח",r:"ניסוח הודעות והתאמת קורות חיים",built:true,onDemand:true},{k:"coach",i:"🎤",l:"המאמן",r:"הכנה לראיונות",built:true},{k:"tutor",i:"🧠",l:"המורה",r:"העמקת ידע",built:true,onDemand:true}];
 let agentDocs={};
 function agentState(a){const today=ymd(new Date());
   if(!a.built)return {c:"plan",t:"טרם נבנה"};
@@ -2019,20 +2019,20 @@ function agentsHtml(){const by={};AGENTS.forEach(a=>{by[a.k]=a});
     const dn=a.onDemand?jobs.filter(j=>j.dDraft).length+people.filter(p=>p.draft).length:0;
     return `<div class="agc ${s.c}" style="grid-area:${area}"><div class="agh"><span class="agi ${s.c}" aria-hidden="true">${mark}</span><span class="agn"><span aria-hidden="true">${a.i}</span> ${esc(a.l)}</span></div><div class="agr">${esc(a.r)}</div><div class="ags ${s.c}">${esc(s.t)}</div>${meta?`<div class="status-msg">${meta}</div>`:""}${a.onDemand?`<div class="status-msg">${dn} טיוטות שמורות</div>`:""}${d.summary&&(s.c==="ok"||s.c==="err")?`<div class="status-msg">${esc(d.summary)}</div>`:""}</div>`};
   const link=(area,from,txt,cls)=>`<div class="agl ${cls||"h"}${sts[from].c==="ok"?" on":""}" style="grid-area:${area}"><span class="agt">${esc(txt)}</span><span class="aga" aria-hidden="true">${cls==="v"?"↓":"←"}</span></div>`;
-  return `<div class="agflow">${card("itai","ai")}${link("l1","itai","משרות חדשות")}${card("pedant","pe")}${link("l3","pedant","זימוני ראיון","v")}${card("lin","li")}${link("l4","lin","ידע ותרגול","h up")}${card("professor","pr")}</div><button class="agc dbtn" type="button" data-dchat><span class="agn"><span aria-hidden="true">🔁</span> המנסח</span><span class="agr">מנסחת הודעות ומעריכה התאמה למשרה · עצמאית, לא חלק מהתהליך</span><span class="ags">לחצי כדי לדבר איתה בשפה חופשית</span></button>`}
+  return `<div class="agflow">${card("scanner","ai")}${link("l1","scanner","משרות חדשות")}${card("tracker","pe")}${link("l3","tracker","זימוני ראיון","v")}${card("tutor","li")}${link("l4","tutor","ידע ותרגול","h up")}${card("coach","pr")}</div><button class="agc dbtn" type="button" data-dchat><span class="agn"><span aria-hidden="true">🔁</span> המנסח</span><span class="agr">מנסחת הודעות ומעריכה התאמה למשרה · עצמאית, לא חלק מהתהליך</span><span class="ags">לחצי כדי לדבר איתה בשפה חופשית</span></button>`}
 function agentsHtml(){const sts={};AGENTS.forEach(a=>{sts[a.k]=agentState(a)});
   const real=AGENTS.filter(a=>a.built&&!a.onDemand),done=real.filter(a=>sts[a.k].c==="ok").length;
   const sum=$("tdAgSum");if(sum){sum.className="status-msg agsum"+(done===real.length?" all":"");sum.textContent=(done===real.length?"✓ ":"")+done+" מתוך "+real.length+" סוכנים פעילים סיימו היום"}
   const n=x=>Number(x)||0;
-  const pos={itai:[80,18],pedant:[50,18],professor:[20,18],lin:[20,70],diana:[80,70]},hub=[50,52];
+  const pos={scanner:[80,18],tracker:[50,18],coach:[20,18],tutor:[20,70],writer:[80,70]},hub=[50,52];
   const on=k=>sts[k].c==="ok"||sts[k].c==="run";
   const ln=(a,b,cls)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="ed ${cls}"/>`;
-  const svg=ln(pos.itai,pos.pedant,"flow"+(on("itai")?" on":""))+ln(pos.pedant,pos.professor,"flow"+(on("pedant")?" on":""));
+  const svg=ln(pos.scanner,pos.tracker,"flow"+(on("scanner")?" on":""))+ln(pos.tracker,pos.coach,"flow"+(on("tracker")?" on":""));
   const lab=[[65,18,"משרות חדשות"],[35,18,"זימוני ראיון"]].map(l=>`<span class="el" style="left:${l[0]}%;top:${l[1]}%">${l[2]}</span>`).join("");
   const node=k=>{const a=AGENTS.find(x=>x.k===k),s=sts[k],d=s.d||{},p=pos[k],od=!!a.onDemand;
-    const bd=k==="professor"?"":s.c==="ok"?`<span class="bd add" title="משרות חדשות">+${n(d.added)}</span><span class="bd chg" title="שינויי סטטוס">↻${n(d.changed)}</span>${n(d.attention)?`<span class="bd att" title="לטיפול">!${n(d.attention)}</span>`:""}`:"";
-    const pr=k==="professor",up=pr?upPrep():[],tag=od||pr?"button":"div";
-    return `<${tag} class="nd ${od?"od":s.c}" style="left:${p[0]}%;top:${p[1]}%"${od?" type=\"button\" data-"+(k==="lin"?"l":"d")+"chat":pr?" type=\"button\""+(up.length?" data-pprep=\""+esc(up[0].jobId)+"\" style=\"cursor:pointer\"":" disabled"):""}><span class="av"><span aria-hidden="true" data-pi="${({itai:'🔎',pedant:'📬',diana:'📄',professor:'🎤',lin:'🧠'})[k]||a.i}">${a.i}</span><i class="pulse"></i></span><span class="nm" data-pn="${esc(({itai:'סורק משרות',pedant:'מיילים וסטטוס',diana:'בדיקת התאמה',professor:'הכנה לראיונות',lin:'ידע ושיפורים'})[k]||a.l)}">${esc(a.l)}</span><span class="rl">${esc(k==="lin"?"ידע על ניהול מוצר ו-AI":od?"ניסוח הודעות והתאמה":a.r)}</span><span class="st">${esc(k==="lin"?"לחצי ללמוד · שאלות וצילומי מסך":od?"לחצי לשיחה חופשית":pr?(up.length?"כרטיס הכנה לראיון הקרוב · לחצי לפתיחה":"אין ראיונות קרובים"):s.t)}</span>${bd?`<span class="bds">${bd}</span>`:""}</${tag}>`};
+    const bd=k==="coach"?"":s.c==="ok"?`<span class="bd add" title="משרות חדשות">+${n(d.added)}</span><span class="bd chg" title="שינויי סטטוס">↻${n(d.changed)}</span>${n(d.attention)?`<span class="bd att" title="לטיפול">!${n(d.attention)}</span>`:""}`:"";
+    const pr=k==="coach",up=pr?upPrep():[],tag=od||pr?"button":"div";
+    return `<${tag} class="nd ${od?"od":s.c}" style="left:${p[0]}%;top:${p[1]}%"${od?" type=\"button\" data-"+(k==="tutor"?"l":"d")+"chat":pr?" type=\"button\""+(up.length?" data-pprep=\""+esc(up[0].jobId)+"\" style=\"cursor:pointer\"":" disabled"):""}><span class="av"><span aria-hidden="true" data-pi="${({scanner:'🔎',tracker:'📬',writer:'📄',coach:'🎤',tutor:'🧠'})[k]||a.i}">${a.i}</span><i class="pulse"></i></span><span class="nm" data-pn="${esc(({scanner:'סורק משרות',tracker:'מיילים וסטטוס',writer:'בדיקת התאמה',coach:'הכנה לראיונות',tutor:'ידע ושיפורים'})[k]||a.l)}">${esc(a.l)}</span><span class="rl">${esc(k==="tutor"?"ידע על ניהול מוצר ו-AI":od?"ניסוח הודעות והתאמה":a.r)}</span><span class="st">${esc(k==="tutor"?"לחצי ללמוד · שאלות וצילומי מסך":od?"לחצי לשיחה חופשית":pr?(up.length?"כרטיס הכנה לראיון הקרוב · לחצי לפתיחה":"אין ראיונות קרובים"):s.t)}</span>${bd?`<span class="bds">${bd}</span>`:""}</${tag}>`};
   return `<div class="agnet" role="group" aria-label="צוות הסוכנים"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${lab}${Object.keys(pos).map(node).join("")}</div>`}
 function fitScore(j){if(j.match&&typeof j.match.score==="number")return {s:Math.round(j.match.score),why:[j.match.why].filter(Boolean)};let s=50;const why=[];const t=[j.title,j.field,j.dom,j.biz,j.about].join(" ");
   if(j.area==="local"){s+=15;why.push("קרוב לבית")}
@@ -2302,7 +2302,7 @@ $("obSave").addEventListener("click",async()=>{
   if(!d.name||!d.title){$("obMsg").textContent="חסרים שם ותחום";return}
   if(!db){$("obMsg").textContent="צריך להיות מחובר/ת ל-Claude";return}
   $("obSave").disabled=true;$("obMsg").textContent="שומר...";
-  try{await db.collection("profile").doc("me").set({...d,at:new Date().toISOString()});await db.collection("profile").doc("itai-titles").set({titles:d.titles,excluded:d.excluded,at:new Date().toISOString()});$("obMsg").textContent="נשמר ✓";setTimeout(()=>location.reload(),500)}
+  try{await db.collection("profile").doc("me").set({...d,at:new Date().toISOString()});await db.collection("profile").doc("scanner-titles").set({titles:d.titles,excluded:d.excluded,at:new Date().toISOString()});$("obMsg").textContent="נשמר ✓";setTimeout(()=>location.reload(),500)}
   catch(e){$("obMsg").textContent="השמירה נכשלה";$("obSave").disabled=false}
 });
 let obShown=false;
