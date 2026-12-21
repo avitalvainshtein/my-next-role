@@ -49,7 +49,7 @@ h1{font:500 1.9rem/1.2 var(--display);margin:0 0 6px;text-wrap:balance}
 <main class="wrap">
   <header class="hero">
     <div class="brand"><div class="logo" aria-hidden="true">🔎</div><div><b>My Next Role</b><br><small>SEARCH · APPLY · LAND</small></div></div>
-    <h1>מדריך התקנה, 5 צעדים</h1>
+    <h1>מדריך התקנה, 4 צעדים</h1>
     <p>לוח אישי לחיפוש עבודה: משרות, סטטוסים, ראיונות ומייל במקום אחד. הכול רץ בחשבון Claude שלך ועל המכסה שלך. שום מידע לא עובר למי שהעביר לך את הלוח.</p>
     <div class="need"><span>חשבון Claude</span><span>אפליקציית Claude לדסקטופ</span><span>Gmail ויומן גוגל (לא חובה לסריקה)</span></div>
   </header>
@@ -60,26 +60,20 @@ h1{font:500 1.9rem/1.2 var(--display);margin:0 0 6px;text-wrap:balance}
   </section>
 
   <section class="step"><div class="n">2</div>
-    <h2>מבקשים מ-Claude לפרסם את הלוח</h2>
-    <p>הקישור שתקבלו הוא הלוח שלכם, פרטי עד שתשתפו אותו.</p>
-    <div class="cmd"><q id="p1">נא לפרסם את dashboard.html כ-Artifact חדש בשם "My Next Role", עם ה-capabilities מהקובץ capabilities.json, ולתת לי את הקישור.</q><button class="copy" type="button" data-t="p1">העתקה</button></div>
+    <h2>מדביקים ל-Claude הודעה אחת</h2>
+    <p>Claude מפרסם את הלוח, יוצר את הסריקה היומית (ימים א-ה ב-11:00) ומחזיר לכם קישור. הלוח פרטי עד שתשתפו אותו.</p>
+    <div class="cmd"><q id="p1">נא לפרסם את dashboard.html כ-Artifact חדש בשם "My Next Role", עם ה-capabilities מהקובץ capabilities.json. אחרי זה, נא ליצור משימה מתוזמנת שרצה כל יום ראשון עד חמישי ב-11:00, לפי ההוראות בקובץ agents/job-scan.md, כשבמקום &lt;ARTIFACT_URL&gt; שמים את הקישור ללוח שפורסם. בסוף נא לתת לי את הקישור ללוח.</q><button class="copy" type="button" data-t="p1">העתקה</button></div>
   </section>
 
   <section class="step"><div class="n">3</div>
     <h2>פותחים את הקישור ועונים על השאלון</h2>
-    <p>בכניסה הראשונה מופיע שאלון קצר. אפשר לשנות הכול אחר כך דרך "פרופיל והעדפות" בתחתית העמוד.</p>
+    <p>בכניסה הראשונה מופיע שאלון קצר, והוא מה שקובע מה הסריקה תחפש. אפשר לשנות הכול אחר כך דרך "פרופיל והעדפות" בתחתית העמוד.</p>
     <div class="fields"><span>שם</span><span>תחום המשרות</span><span>שנות ניסיון</span><span>תחומי עניין</span><span>אזורים מועדפים</span><span>מקומות וחברות להסתיר</span><span>כותרות משרה</span></div>
   </section>
 
   <section class="step"><div class="n">4</div>
     <h2>מעלים קורות חיים</h2>
-    <p>בלשונית "קורות חיים והתאמה". הם נשמרים רק בלוח שלך, ועליהם נבנים הציון וההתאמות.</p>
-  </section>
-
-  <section class="step"><div class="n">5</div>
-    <h2>מפעילים את סריקת המשרות היומית</h2>
-    <p>מהריצה הבאה משרות חדשות מופיעות בלשונית "משרות", תחת "מעניין".</p>
-    <div class="cmd"><q id="p2">נא ליצור משימה מתוזמנת יומית בשעה 11:00, בימים ראשון עד חמישי, עם ההוראה מהקובץ agents/job-scan.md. נא להחליף את <code>&lt;ARTIFACT_URL&gt;</code> בקישור ללוח שלי.</q><button class="copy" type="button" data-t="p2">העתקה</button></div>
+    <p>בלשונית "קורות חיים והתאמה". הם נשמרים רק בלוח שלך, ועליהם נבנים הציון וההתאמות. מהריצה הבאה משרות חדשות מופיעות בלשונית "משרות", תחת "מעניין".</p>
   </section>
 
   <section class="notes">
