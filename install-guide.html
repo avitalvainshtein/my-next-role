@@ -49,20 +49,20 @@ h1{font:500 1.9rem/1.2 var(--display);margin:0 0 6px;text-wrap:balance}
 <main class="wrap">
   <header class="hero">
     <div class="brand"><div class="logo" aria-hidden="true">🔎</div><div><b>My Next Role</b><br><small>SEARCH · APPLY · LAND</small></div></div>
-    <h1>מדריך התקנה, 4 צעדים</h1>
+    <h1>סקיל ללוח חיפוש עבודה: מדריך התקנה</h1>
     <p>לוח אישי לחיפוש עבודה: משרות, סטטוסים, ראיונות ומייל במקום אחד. הכול רץ בחשבון Claude שלך ועל המכסה שלך. שום מידע לא עובר למי שהעביר לך את הלוח.</p>
     <div class="need"><span>חשבון Claude</span><span>אפליקציית Claude לדסקטופ</span><span>Gmail ויומן גוגל (לא חובה לסריקה)</span></div>
   </header>
 
   <section class="step"><div class="n">1</div>
-    <h2>מורידים את הפרויקט מ-GitHub ומעבירים ל-Claude</h2>
-    <p>בעמוד הפרויקט ב-GitHub (<a href="https://github.com/avitalvainshtein/my-next-role"><code>github.com/avitalvainshtein/my-next-role</code></a>) לוחצים על Code ואז Download ZIP, ופותחים את הקובץ. אחר כך פותחים שיחה חדשה באפליקציית Claude, בלשונית Code או Cowork, ומצרפים לה את התיקייה שנפתחה.</p>
+    <h2>מורידים מ-GitHub ומצרפים ל-Claude</h2>
+    <p>בעמוד הפרויקט (הקישור נשלח אליכם ממני) לוחצים על Code ואז Download ZIP, ופותחים את הקובץ. אחר כך פותחים שיחה חדשה באפליקציית Claude, בלשונית Code או Cowork, ומצרפים לה את התיקייה <code>skill/my-next-role</code> שבתוך הפרויקט.</p>
   </section>
 
   <section class="step"><div class="n">2</div>
-    <h2>מדביקים ל-Claude הודעה אחת</h2>
-    <p>Claude מפרסם את הלוח, יוצר את הסריקה היומית (ימים א-ה ב-11:00) ומחזיר לכם קישור. הלוח פרטי עד שתשתפו אותו.</p>
-    <div class="cmd"><q id="p1">נא לפרסם את dashboard.html כ-Artifact חדש בשם "My Next Role", עם ה-capabilities מהקובץ capabilities.json. אחרי זה, נא ליצור משימה מתוזמנת שרצה כל יום ראשון עד חמישי ב-11:00, לפי ההוראות בקובץ agents/job-scan.md, כשבמקום &lt;ARTIFACT_URL&gt; שמים את הקישור ללוח שפורסם. בסוף נא לתת לי את הקישור ללוח.</q><button class="copy" type="button" data-t="p1">העתקה</button></div>
+    <h2>כותבים ל-Claude משפט אחד</h2>
+    <p>Claude מפרסם את הלוח, יוצר סריקה יומית (ימים א-ה ב-11:00) ומחזיר לכם קישור. הלוח פרטי עד שתשתפו אותו.</p>
+    <div class="cmd"><q id="p1">הקם לי לוח חיפוש עבודה</q><button class="copy" type="button" data-t="p1">העתקה</button></div>
   </section>
 
   <section class="step"><div class="n">3</div>
@@ -79,6 +79,8 @@ h1{font:500 1.9rem/1.2 var(--display);margin:0 0 6px;text-wrap:balance}
   <section class="notes">
     <h2>טוב לדעת</h2>
     <ul>
+      <li><b>הסריקה רצה כשהמחשב ער:</b> המשימה רצה רק כשאפליקציית Claude פתוחה והמחשב ער. אם היא סגורה ב-11:00, הסריקה תרוץ בפעם הבאה שהאפליקציה תיפתח.</li>
+      <li><b>התקנה כסקיל:</b> אפשר גם להתקין את הקובץ <code>my-next-role.skill</code> מהפרויקט בהגדרות Claude (Capabilities, Skills), אם האפשרות קיימת בחשבון שלכם. אז לא צריך לצרף תיקייה, ומספיק לכתוב את המשפט.</li>
       <li><b>עלות:</b> כל ריצה צורכת מהמכסה שלך. מומלצת ריצה אחת ביום, ואפשר להשהות את המשימה בכל רגע.</li>
       <li><b>מקורות:</b> הסריקה קוראת לוחות משרות ציבוריים של Comeet, Greenhouse ו-Lever, ואת מאגר Israeli Tech Map. היא עוברת על כל הקטגוריות במאגר ומסננת לפי כותרות המשרה שהזנת, ולכן היא חזקה במשרות הייטק.</li>
       <li><b>פרטיות:</b> הלוח פרטי עד שתשתפו אותו. הסוכנים לא שולחים מיילים ולא מגישים מועמדות בלי אישור מפורש.</li>
